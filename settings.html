@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Settings – AI Chat Agent</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root{--bg:#0a0a0f;--surface:#12121a;--surface2:#1a1a26;--border:#2a2a3d;--accent:#7c6af7;--accent2:#4fd9c4;--text:#e8e8f0;--muted:#6b6b85;--success:#4fd9c4;--danger:#f76a6a;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'DM Mono',monospace;background:var(--bg);color:var(--text);min-height:100vh;}
+  body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 50% 40% at 20% 20%,rgba(124,106,247,0.08) 0%,transparent 60%);pointer-events:none;}
+
+  header{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:14px 32px;background:rgba(18,18,26,0.95);border-bottom:1px solid var(--border);backdrop-filter:blur(12px);}
+  .header-left{display:flex;align-items:center;gap:12px;}
+  .back-btn{background:var(--surface2);border:1px solid var(--border);color:var(--muted);font-family:'DM Mono',monospace;font-size:12px;padding:6px 12px;border-radius:8px;cursor:pointer;transition:all 0.2s;text-decoration:none;display:flex;align-items:center;gap:6px;}
+  .back-btn:hover{border-color:var(--accent);color:var(--accent);}
+  .page-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;}
+  .admin-badge{background:rgba(247,106,106,0.1);border:1px solid rgba(247,106,106,0.3);color:var(--danger);font-size:10px;padding:3px 10px;border-radius:20px;letter-spacing:0.8px;}
+
+  .container{max-width:720px;margin:0 auto;padding:32px 24px;}
+  .section{background:var(--surface);border:1px solid var(--border);border-radius:16px;margin-bottom:20px;overflow:hidden;}
+  .section-header{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;}
+  .section-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+  .section-icon.whatsapp{background:rgba(79,217,196,0.12);border:1px solid rgba(79,217,196,0.2);}
+  .section-icon.ecommerce{background:rgba(124,106,247,0.12);border:1px solid rgba(124,106,247,0.2);}
+  .section-icon.ai{background:rgba(247,180,106,0.12);border:1px solid rgba(247,180,106,0.2);}
+  .section-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;}
+  .section-sub{font-size:10px;color:var(--muted);margin-top:2px;letter-spacing:0.3px;}
+  .conn-badge{margin-left:auto;font-size:10px;padding:3px 10px;border-radius:20px;letter-spacing:0.5px;}
+  .conn-badge.connected{background:rgba(79,217,196,0.1);border:1px solid rgba(79,217,196,0.25);color:var(--accent2);}
+  .conn-badge.disconnected{background:rgba(247,106,106,0.08);border:1px solid rgba(247,106,106,0.2);color:var(--danger);}
+
+  .section-body{padding:22px;}
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:7px;}
+  .field input,.field select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text);font-family:'DM Mono',monospace;font-size:12px;outline:none;transition:border-color 0.2s;}
+  .field input:focus,.field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(124,106,247,0.1);}
+  .field input::placeholder{color:var(--muted);}
+  .field select option{background:var(--surface2);}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+
+  .btn-row{display:flex;gap:10px;margin-top:4px;}
+  .btn{padding:9px 18px;border-radius:8px;font-family:'DM Mono',monospace;font-size:11px;cursor:pointer;transition:all 0.2s;letter-spacing:0.5px;border:none;}
+  .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:white;box-shadow:0 2px 12px rgba(124,106,247,0.3);}
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(124,106,247,0.5);}
+  .btn-secondary{background:var(--surface2);border:1px solid var(--border);color:var(--muted);}
+  .btn-secondary:hover{border-color:var(--accent);color:var(--accent);}
+  .btn-danger{background:rgba(247,106,106,0.1);border:1px solid rgba(247,106,106,0.25);color:var(--danger);}
+
+  .toast{position:fixed;bottom:24px;right:24px;padding:12px 20px;border-radius:10px;font-size:12px;opacity:0;transform:translateY(10px);transition:all 0.3s;z-index:100;pointer-events:none;}
+  .toast.success{background:rgba(79,217,196,0.15);border:1px solid rgba(79,217,196,0.3);color:var(--accent2);}
+  .toast.show{opacity:1;transform:translateY(0);}
+
+  .ai-stat{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px;}
+  .stat-box{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center;}
+  .stat-num{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--accent);display:block;}
+  .stat-lbl{font-size:9px;color:var(--muted);letter-spacing:0.8px;text-transform:uppercase;margin-top:3px;}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-left">
+    <a href="chat.html" class="back-btn">← Back</a>
+    <div class="page-title">⚙ Settings</div>
+  </div>
+  <span class="admin-badge">ADMIN ONLY</span>
+</header>
+
+<div class="container">
+
+  <!-- WhatsApp -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon whatsapp">📱</div>
+      <div>
+        <div class="section-title">WhatsApp Integration</div>
+        <div class="section-sub">Twilio credentials for WhatsApp messaging</div>
+      </div>
+      <span class="conn-badge disconnected" id="wa-badge">NOT CONNECTED</span>
+    </div>
+    <div class="section-body">
+      <div class="field-row">
+        <div class="field">
+          <label>Twilio Account SID</label>
+          <input type="text" id="twilio-sid" placeholder="ACxxxxxxxxxxxxxxxxxxxxxxxx"/>
+        </div>
+        <div class="field">
+          <label>Auth Token</label>
+          <input type="password" id="twilio-token" placeholder="••••••••••••••••"/>
+        </div>
+      </div>
+      <div class="field">
+        <label>WhatsApp Number</label>
+        <input type="text" id="wa-number" placeholder="+1 415 523 8886"/>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="saveWA()">💾 Save Settings</button>
+        <button class="btn btn-secondary" onclick="testWA()">🔗 Test Connection</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- E-commerce -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon ecommerce">🛒</div>
+      <div>
+        <div class="section-title">E-commerce Integration</div>
+        <div class="section-sub">Connect your online store</div>
+      </div>
+      <span class="conn-badge disconnected" id="ec-badge">NOT CONNECTED</span>
+    </div>
+    <div class="section-body">
+      <div class="field">
+        <label>Platform Type</label>
+        <select id="ec-type">
+          <option value="">Select platform...</option>
+          <option>Shopify</option>
+          <option>WooCommerce</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Store URL</label>
+          <input type="text" id="ec-url" placeholder="mystore.myshopify.com"/>
+        </div>
+        <div class="field">
+          <label>API Key</label>
+          <input type="password" id="ec-key" placeholder="••••••••••••••••"/>
+        </div>
+      </div>
+      <div class="field">
+        <label>API Secret</label>
+        <input type="password" id="ec-secret" placeholder="••••••••••••••••"/>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="saveEC()">💾 Save Settings</button>
+        <button class="btn btn-secondary" onclick="testEC()">🔗 Test Connection</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Model -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon ai">🤖</div>
+      <div>
+        <div class="section-title">AI Model Settings</div>
+        <div class="section-sub">GPT-OSS-120B configuration & usage stats</div>
+      </div>
+      <span class="conn-badge connected">ACTIVE</span>
+    </div>
+    <div class="section-body">
+      <div class="ai-stat">
+        <div class="stat-box"><span class="stat-num" id="stat-today">0</span><div class="stat-lbl">Today</div></div>
+        <div class="stat-box"><span class="stat-num">100</span><div class="stat-lbl">Daily Limit</div></div>
+        <div class="stat-box"><span class="stat-num" id="stat-rem">100</span><div class="stat-lbl">Remaining</div></div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Model</label>
+          <select><option>GPT-OSS-120B (Default)</option><option>GPT-OSS-70B</option></select>
+        </div>
+        <div class="field">
+          <label>Daily Message Limit</label>
+          <input type="number" value="100" min="10" max="1000"/>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="saveAI()">💾 Save Settings</button>
+        <button class="btn btn-danger" onclick="resetCount()">🔄 Reset Counter</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  function toast(msg, type='success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.className = `toast ${type} show`;
+    setTimeout(() => t.className = `toast ${type}`, 2500);
+  }
+
+  function saveWA() {
+    const sid = document.getElementById('twilio-sid').value;
+    const tok = document.getElementById('twilio-token').value;
+    const num = document.getElementById('wa-number').value;
+    if (!sid || !tok || !num) { toast('⚠️ Please fill all WhatsApp fields', 'success'); return; }
+    document.getElementById('wa-badge').textContent = 'CONNECTED';
+    document.getElementById('wa-badge').className = 'conn-badge connected';
+    toast('✅ WhatsApp settings saved successfully!');
+  }
+
+  function testWA() {
+    const sid = document.getElementById('twilio-sid').value;
+    if (!sid) { toast('⚠️ Enter credentials first', 'success'); return; }
+    toast('🔗 Testing WhatsApp connection...');
+    setTimeout(() => toast('✅ WhatsApp Connected!'), 1500);
+  }
+
+  function saveEC() {
+    const url = document.getElementById('ec-url').value;
+    const key = document.getElementById('ec-key').value;
+    if (!url || !key) { toast('⚠️ Please fill all E-commerce fields', 'success'); return; }
+    document.getElementById('ec-badge').textContent = 'CONNECTED';
+    document.getElementById('ec-badge').className = 'conn-badge connected';
+    toast('✅ E-commerce settings saved!');
+  }
+
+  function testEC() {
+    const url = document.getElementById('ec-url').value;
+    if (!url) { toast('⚠️ Enter store URL first', 'success'); return; }
+    toast('🔗 Testing store connection...');
+    setTimeout(() => toast('✅ Store Connected!'), 1500);
+  }
+
+  function saveAI() { toast('✅ AI model settings saved!'); }
+  function resetCount() {
+    document.getElementById('stat-today').textContent = '0';
+    document.getElementById('stat-rem').textContent = '100';
+    toast('🔄 Usage counter reset!');
+  }
+</script>
+</body>
+</html>

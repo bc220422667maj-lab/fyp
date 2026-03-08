@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Chat – AI Chat Agent</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: #2a2a3d;
+    --accent: #7c6af7;
+    --accent2: #4fd9c4;
+    --text: #e8e8f0;
+    --muted: #6b6b85;
+    --danger: #f76a6a;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'DM Mono', monospace;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    overflow: hidden;
+  }
+  body::before {
+    content:'';
+    position:fixed;
+    inset:0;
+    background:
+      radial-gradient(ellipse 50% 40% at 15% 20%, rgba(124,106,247,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 85% 80%, rgba(79,217,196,0.05) 0%, transparent 60%);
+    pointer-events:none;
+    z-index:0;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 240px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 5;
+    flex-shrink: 0;
+  }
+  .sidebar-header {
+    padding: 20px 16px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .logo-ico {
+    width: 34px; height: 34px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    box-shadow: 0 0 16px rgba(124,106,247,0.35);
+    flex-shrink: 0;
+  }
+  .logo-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 13px;
+    line-height: 1.3;
+  }
+  .new-chat-btn {
+    width: 100%;
+    padding: 9px 14px;
+    background: rgba(124,106,247,0.12);
+    border: 1px solid rgba(124,106,247,0.25);
+    border-radius: 8px;
+    color: var(--accent);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+    text-align: left;
+  }
+  .new-chat-btn:hover { background: rgba(124,106,247,0.2); }
+  .sidebar-section {
+    padding: 12px 16px 6px;
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+  .chat-item {
+    padding: 9px 16px;
+    font-size: 11px;
+    color: var(--muted);
+    cursor: pointer;
+    border-radius: 6px;
+    margin: 0 8px 2px;
+    transition: all 0.15s;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .chat-item:hover { background: var(--surface2); color: var(--text); }
+  .chat-item.active { background: rgba(124,106,247,0.1); color: var(--accent); }
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 14px 16px;
+    border-top: 1px solid var(--border);
+  }
+  .user-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .user-avatar {
+    width: 30px; height: 30px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+  .user-info { flex: 1; min-width: 0; }
+  .user-name { font-size: 11px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .user-id { font-size: 9px; color: var(--muted); letter-spacing: 0.5px; }
+  .logout-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 4px;
+    transition: color 0.2s;
+  }
+  .logout-btn:hover { color: var(--danger); }
+
+  /* MAIN */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+    z-index: 5;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 24px;
+    background: rgba(18,18,26,0.9);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+  }
+  .header-left { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; }
+  .header-right { display: flex; align-items: center; gap: 12px; }
+  .status-pill {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(79,217,196,0.08);
+    border: 1px solid rgba(79,217,196,0.2);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 10px; color: var(--accent2);
+    letter-spacing: 0.5px;
+  }
+  .dot { width:6px; height:6px; border-radius:50%; background:var(--accent2); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+
+  /* USAGE */
+  .usage-strip {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 7px 24px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    font-size: 10px; color: var(--muted);
+  }
+  .usage-row { display:flex; align-items:center; gap:8px; }
+  .track { width:100px; height:3px; background:var(--border); border-radius:2px; overflow:hidden; }
+  .fill { height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2)); border-radius:2px; transition:width 0.5s; }
+  .count { color:var(--accent2); }
+
+  /* MESSAGES */
+  #chat-messages {
+    flex:1; overflow-y:auto; padding:24px;
+    display:flex; flex-direction:column; gap:18px;
+    scroll-behavior: smooth;
+  }
+  #chat-messages::-webkit-scrollbar { width:3px; }
+  #chat-messages::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+
+  .welcome {
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    flex:1; text-align:center; padding:40px 20px;
+    animation: fadeUp 0.5s ease;
+  }
+  .w-icon {
+    width:60px; height:60px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    border-radius:16px; display:flex; align-items:center; justify-content:center;
+    font-size:26px; margin-bottom:18px;
+    box-shadow:0 0 36px rgba(124,106,247,0.3);
+  }
+  .welcome h2 { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; margin-bottom:8px; background:linear-gradient(135deg,var(--text),var(--accent)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+  .welcome p { color:var(--muted); font-size:12px; max-width:340px; line-height:1.7; margin-bottom:24px; }
+  .suggestions { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; max-width:480px; }
+  .sug-btn { background:var(--surface2); border:1px solid var(--border); color:var(--text); font-family:'DM Mono',monospace; font-size:11px; padding:8px 14px; border-radius:8px; cursor:pointer; transition:all 0.2s; }
+  .sug-btn:hover { border-color:var(--accent); color:var(--accent); background:rgba(124,106,247,0.08); }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(10px);} to{opacity:1;transform:translateY(0);} }
+
+  .message { display:flex; gap:10px; animation:fadeUp 0.3s ease; max-width:780px; width:100%; }
+  .message.user { flex-direction:row-reverse; align-self:flex-end; }
+  .msg-avatar { width:30px; height:30px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:13px; flex-shrink:0; margin-top:2px; }
+  .message.ai .msg-avatar { background:linear-gradient(135deg,var(--accent),var(--accent2)); box-shadow:0 0 10px rgba(124,106,247,0.3); }
+  .message.user .msg-avatar { background:var(--surface2); border:1px solid var(--border); }
+  .msg-content { flex:1; min-width:0; }
+  .msg-label { font-size:9px; color:var(--muted); letter-spacing:1px; text-transform:uppercase; margin-bottom:5px; }
+  .message.user .msg-label { text-align:right; }
+  .msg-bubble { padding:12px 16px; border-radius:12px; font-size:13px; line-height:1.75; word-wrap:break-word; }
+  .message.ai .msg-bubble { background:#151520; border:1px solid var(--border); border-top-left-radius:4px; }
+  .message.user .msg-bubble { background:#1e1e30; border:1px solid rgba(124,106,247,0.25); border-top-right-radius:4px; }
+
+  .typing-indicator { display:flex; gap:4px; align-items:center; padding:12px 16px; background:#151520; border:1px solid var(--border); border-radius:12px; border-top-left-radius:4px; width:fit-content; }
+  .td { width:6px; height:6px; border-radius:50%; background:var(--accent); animation:typ 1.2s infinite; }
+  .td:nth-child(2){animation-delay:0.2s;} .td:nth-child(3){animation-delay:0.4s;}
+  @keyframes typ { 0%,60%,100%{opacity:0.3;transform:scale(0.8);} 30%{opacity:1;transform:scale(1);} }
+
+  .limit-banner { display:none; margin:0 24px 12px; padding:12px 16px; background:rgba(247,106,106,0.08); border:1px solid rgba(247,106,106,0.3); border-radius:10px; font-size:12px; color:var(--danger); text-align:center; }
+
+  /* INPUT */
+  .input-area {
+    padding:14px 24px 18px;
+    background:rgba(18,18,26,0.95);
+    border-top:1px solid var(--border);
+    backdrop-filter:blur(12px);
+  }
+  .input-wrap {
+    display:flex; gap:10px; align-items:flex-end;
+    background:var(--surface2); border:1px solid var(--border);
+    border-radius:14px; padding:10px 12px;
+    transition:border-color 0.2s;
+  }
+  .input-wrap:focus-within { border-color:var(--accent); box-shadow:0 0 0 3px rgba(124,106,247,0.1); }
+  #user-input {
+    flex:1; background:none; border:none; outline:none;
+    color:var(--text); font-family:'DM Mono',monospace; font-size:13px;
+    line-height:1.6; resize:none; max-height:120px; min-height:22px;
+  }
+  #user-input::placeholder { color:var(--muted); }
+  #send-btn {
+    width:34px; height:34px; border-radius:8px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    border:none; cursor:pointer; display:flex; align-items:center; justify-content:center;
+    flex-shrink:0; transition:all 0.2s;
+    box-shadow:0 2px 12px rgba(124,106,247,0.3);
+  }
+  #send-btn:hover:not(:disabled) { transform:scale(1.05); box-shadow:0 4px 20px rgba(124,106,247,0.5); }
+  #send-btn:disabled { opacity:0.4; cursor:not-allowed; }
+  .send-icon { width:15px; height:15px; fill:white; }
+  .input-footer { display:flex; justify-content:space-between; margin-top:7px; font-size:10px; color:var(--muted); padding:0 2px; }
+  .model-badge { background:rgba(124,106,247,0.1); border:1px solid rgba(124,106,247,0.2); color:var(--accent); padding:2px 8px; border-radius:4px; letter-spacing:0.5px; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="logo-row">
+      <div class="logo-ico">🤖</div>
+      <div class="logo-name">AI Chat<br/>Agent</div>
+    </div>
+    <button class="new-chat-btn" onclick="newChat()">＋ &nbsp;New Conversation</button>
+  </div>
+  <div class="sidebar-section">Recent Chats</div>
+  <div class="chat-item active">💬 Current Session</div>
+  <div class="chat-item">🛒 E-commerce Query</div>
+  <div class="chat-item">📱 WhatsApp Setup</div>
+  <div class="chat-item">🔧 API Configuration</div>
+
+  <div class="sidebar-footer">
+    <div class="user-row">
+      <div class="user-avatar">👤</div>
+      <div class="user-info">
+        <div class="user-name">Muhammad Ali</div>
+        <div class="user-id">BC220422667</div>
+      </div>
+      <button class="logout-btn" onclick="window.location.href='login.html'" title="Logout">⏏</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <header>
+    <div class="header-left">🤖 AI Chat Agent</div>
+    <div class="header-right">
+      <div class="status-pill"><div class="dot"></div>ONLINE</div>
+      <a href="settings.html" style="color:var(--muted);font-size:18px;text-decoration:none;" title="Settings">⚙</a>
+    </div>
+  </header>
+
+  <div class="usage-strip">
+    <span>Daily Usage</span>
+    <div class="usage-row">
+      <div class="track"><div class="fill" id="usage-fill" style="width:0%"></div></div>
+      <span class="count" id="usage-text">0 / 100</span>
+    </div>
+    <span>GPT-OSS-120B</span>
+  </div>
+
+  <div id="chat-messages">
+    <div class="welcome" id="welcome-screen">
+      <div class="w-icon">🤖</div>
+      <h2>Hello, Muhammad Ali!</h2>
+      <p>I'm your AI Chat Agent. Ask me anything about your e-commerce store or WhatsApp integration.</p>
+      <div class="suggestions">
+        <button class="sug-btn" onclick="qs(this)">What can you do?</button>
+        <button class="sug-btn" onclick="qs(this)">How does WhatsApp integration work?</button>
+        <button class="sug-btn" onclick="qs(this)">Tell me about e-commerce features</button>
+        <button class="sug-btn" onclick="qs(this)">Explain system architecture</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="limit-banner" id="limit-banner">⚠️ Daily limit reached (100/100). <a href="premium.html" style="color:inherit;text-decoration:underline;">Upgrade to Premium →</a></div>
+
+  <div class="input-area">
+    <div class="input-wrap">
+      <textarea id="user-input" placeholder="Type your message here..." rows="1"></textarea>
+      <button id="send-btn" onclick="sendMessage()">
+        <svg class="send-icon" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+      </button>
+    </div>
+    <div class="input-footer">
+      <span>Enter to send · Shift+Enter for new line</span>
+      <span class="model-badge">GPT-OSS-120B</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  let msgCount = 0;
+  const MAX = 100;
+  const chatEl = document.getElementById('chat-messages');
+  const inputEl = document.getElementById('user-input');
+  const sendBtn = document.getElementById('send-btn');
+  const welcome = document.getElementById('welcome-screen');
+
+  inputEl.addEventListener('input', () => {
+    inputEl.style.height = 'auto';
+    inputEl.style.height = Math.min(inputEl.scrollHeight, 120) + 'px';
+  });
+  inputEl.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  });
+
+  function updateUsage() {
+    const pct = (msgCount / MAX) * 100;
+    document.getElementById('usage-fill').style.width = pct + '%';
+    document.getElementById('usage-text').textContent = `${msgCount} / ${MAX}`;
+    if (msgCount >= MAX) {
+      document.getElementById('limit-banner').style.display = 'block';
+      sendBtn.disabled = true;
+      inputEl.disabled = true;
+    }
+  }
+
+  function addMsg(role, text) {
+    if (welcome) welcome.style.display = 'none';
+    const div = document.createElement('div');
+    div.className = `message ${role}`;
+    const av = document.createElement('div'); av.className = 'msg-avatar'; av.textContent = role==='ai'?'🤖':'👤';
+    const cnt = document.createElement('div'); cnt.className = 'msg-content';
+    const lbl = document.createElement('div'); lbl.className = 'msg-label'; lbl.textContent = role==='ai'?'AI AGENT':'YOU';
+    const bub = document.createElement('div'); bub.className = 'msg-bubble'; bub.textContent = text;
+    if (role==='user') lbl.style.textAlign='right';
+    cnt.appendChild(lbl); cnt.appendChild(bub);
+    div.appendChild(av); div.appendChild(cnt);
+    chatEl.appendChild(div);
+    chatEl.scrollTop = chatEl.scrollHeight;
+    return bub;
+  }
+
+  function showTyping() {
+    if (welcome) welcome.style.display = 'none';
+    const div = document.createElement('div'); div.className = 'message ai'; div.id = 'typing';
+    const av = document.createElement('div'); av.className = 'msg-avatar'; av.textContent = '🤖';
+    const cnt = document.createElement('div'); cnt.className = 'msg-content';
+    const lbl = document.createElement('div'); lbl.className = 'msg-label'; lbl.textContent = 'AI AGENT';
+    const ind = document.createElement('div'); ind.className = 'typing-indicator';
+    ind.innerHTML = '<div class="td"></div><div class="td"></div><div class="td"></div>';
+    cnt.appendChild(lbl); cnt.appendChild(ind);
+    div.appendChild(av); div.appendChild(cnt);
+    chatEl.appendChild(div);
+    chatEl.scrollTop = chatEl.scrollHeight;
+  }
+
+  function removeTyping() { const t=document.getElementById('typing'); if(t) t.remove(); }
+
+  async function sendMessage(text) {
+    const msg = text || inputEl.value.trim();
+    if (!msg || msgCount >= MAX) return;
+    if (!text) { inputEl.value=''; inputEl.style.height='auto'; }
+    sendBtn.disabled = true;
+    msgCount++;
+    updateUsage();
+    addMsg('user', msg);
+    showTyping();
+    try {
+      const res = await fetch("https://api.anthropic.com/v1/messages", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({
+          model:"claude-sonnet-4-20250514",
+          max_tokens:1000,
+          system:"You are an AI Chat Agent for an e-commerce and WhatsApp integration platform called 'AI Chat Agent using GPT-OSS-120B'. Help users with general questions, e-commerce queries, and WhatsApp business support. Be helpful and concise. This is a VU project prototype by student BC220422667 Muhammad Ali, supervised by Khaqan Khawer.",
+          messages:[{role:"user",content:msg}]
+        })
+      });
+      const data = await res.json();
+      removeTyping();
+      addMsg('ai', data.content?.[0]?.text || "Sorry, could not process your request.");
+    } catch(e) {
+      removeTyping();
+      addMsg('ai',"⚠️ Connection error. Please try again.");
+    }
+    if (msgCount < MAX) sendBtn.disabled = false;
+  }
+
+  function qs(btn) { sendMessage(btn.textContent); }
+  function newChat() { chatEl.innerHTML=''; if(welcome){welcome.style.display='flex';chatEl.appendChild(welcome);} msgCount=0; updateUsage(); document.getElementById('limit-banner').style.display='none'; sendBtn.disabled=false; inputEl.disabled=false; }
+</script>
+</body>
+</html>

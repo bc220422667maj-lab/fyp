@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Premium – AI Chat Agent</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root{--bg:#0a0a0f;--surface:#12121a;--surface2:#1a1a26;--border:#2a2a3d;--accent:#7c6af7;--accent2:#4fd9c4;--text:#e8e8f0;--muted:#6b6b85;--gold:#f7c06a;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'DM Mono',monospace;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 20px;}
+  body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 60% 60% at 50% 30%,rgba(247,192,106,0.06) 0%,transparent 60%),radial-gradient(ellipse 40% 40% at 20% 80%,rgba(124,106,247,0.07) 0%,transparent 60%);pointer-events:none;}
+
+  .limit-alert{background:rgba(247,106,106,0.08);border:1px solid rgba(247,106,106,0.25);border-radius:12px;padding:14px 22px;font-size:12px;color:#f76a6a;margin-bottom:28px;text-align:center;max-width:420px;animation:fadeUp 0.4s ease;}
+
+  h1{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;text-align:center;margin-bottom:10px;background:linear-gradient(135deg,var(--gold),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:fadeUp 0.5s ease;}
+  .tagline{color:var(--muted);font-size:12px;text-align:center;margin-bottom:36px;letter-spacing:0.3px;animation:fadeUp 0.6s ease;}
+
+  .plans{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:560px;width:100%;animation:fadeUp 0.7s ease;}
+  .plan{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px 24px;position:relative;transition:transform 0.2s;}
+  .plan:hover{transform:translateY(-4px);}
+  .plan.featured{border-color:var(--gold);box-shadow:0 0 40px rgba(247,192,106,0.12);}
+  .popular-badge{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--gold),#f7a06a);color:#0a0a0f;font-size:9px;font-weight:700;padding:3px 14px;border-radius:20px;letter-spacing:1px;white-space:nowrap;}
+  .plan-name{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;margin-bottom:6px;}
+  .plan.featured .plan-name{color:var(--gold);}
+  .plan-price{font-size:28px;font-weight:700;font-family:'Syne',sans-serif;margin-bottom:4px;}
+  .plan-period{font-size:10px;color:var(--muted);margin-bottom:20px;letter-spacing:0.5px;}
+  .features{list-style:none;margin-bottom:24px;}
+  .features li{font-size:11px;color:var(--muted);padding:5px 0;display:flex;gap:8px;align-items:flex-start;border-bottom:1px solid rgba(255,255,255,0.04);}
+  .features li:last-child{border-bottom:none;}
+  .features li::before{content:'✓';color:var(--accent2);flex-shrink:0;font-weight:700;}
+  .plan-btn{width:100%;padding:11px;border-radius:10px;font-family:'DM Mono',monospace;font-size:12px;cursor:pointer;transition:all 0.2s;letter-spacing:0.5px;border:none;}
+  .plan-btn.outline{background:none;border:1px solid var(--border);color:var(--muted);}
+  .plan-btn.outline:hover{border-color:var(--accent);color:var(--accent);}
+  .plan-btn.gold{background:linear-gradient(135deg,var(--gold),#f7a06a);color:#0a0a0f;font-weight:700;box-shadow:0 4px 20px rgba(247,192,106,0.3);}
+  .plan-btn.gold:hover{transform:scale(1.02);box-shadow:0 6px 28px rgba(247,192,106,0.5);}
+
+  .back-link{margin-top:24px;font-size:11px;color:var(--muted);text-decoration:none;transition:color 0.2s;animation:fadeUp 0.8s ease;}
+  .back-link:hover{color:var(--accent);}
+
+  @keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+</style>
+</head>
+<body>
+  <div class="limit-alert">⚠️ You've reached your daily free limit of 100 messages. Upgrade to continue chatting!</div>
+
+  <h1>⭐ Upgrade to Premium</h1>
+  <p class="tagline">Unlock unlimited AI conversations for your business</p>
+
+  <div class="plans">
+    <div class="plan">
+      <div class="plan-name">Free</div>
+      <div class="plan-price">$0</div>
+      <div class="plan-period">FOREVER FREE</div>
+      <ul class="features">
+        <li>100 messages/day</li>
+        <li>Web chat interface</li>
+        <li>Basic AI responses</li>
+        <li>Standard support</li>
+      </ul>
+      <button class="plan-btn outline" onclick="window.location.href='chat.html'">Current Plan</button>
+    </div>
+
+    <div class="plan featured">
+      <div class="popular-badge">MOST POPULAR</div>
+      <div class="plan-name">Premium</div>
+      <div class="plan-price">$29</div>
+      <div class="plan-period">PER MONTH</div>
+      <ul class="features">
+        <li>Unlimited messages</li>
+        <li>WhatsApp integration</li>
+        <li>E-commerce connection</li>
+        <li>Priority AI responses</li>
+        <li>Admin dashboard</li>
+        <li>24/7 support</li>
+      </ul>
+      <button class="plan-btn gold" onclick="alert('Payment integration coming soon!\n\nThis is a prototype demo.')">⭐ Upgrade Now</button>
+    </div>
+  </div>
+
+  <a href="chat.html" class="back-link">← Go back to chat</a>
+</body>
+</html>
